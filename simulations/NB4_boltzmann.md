@@ -166,6 +166,13 @@ def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
     ### YOUR CODE HERE ###
+    for i in range(N):
+        vx = 0
+        vy = np.random.uniform(-V_0, V_0)        
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
+        
+    
 ```
 
 
@@ -177,10 +184,46 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
 
-#def calculate_num_steps():
-#    return ...
+particles = []
+create_uniform_particles(particles)
 
-### YOUR CODE HERE ###
+def calculate_num_steps():
+    return round((BOX_SIZE_0*2)*(V_0/2)**-1)
+    
+def kin_energy_x(self):
+    return 0.5*self.m*self.v[0]**2
+
+def kin_energy_y(self):
+    return 0.5*self.m*self.v[1]**2
+
+tijdstap = range(calculate_num_steps())
+kin_energy_y_richting = np.array([])
+kin_energy_x_richting = np.array([])
+
+print(sum(kin_energy_x(p) for p in particles))
+print(sum(kin_energy_y(p) for p in particles))
+
+for i in range(calculate_num_steps()):
+    take_time_step(particles)
+    kin_energy_y_richting = np.append(kin_energy_y_richting, sum(kin_energy_y(p) for p in particles))
+    kin_energy_x_richting = np.append(kin_energy_x_richting, sum(kin_energy_x(p) for p in particles))
+
+
+print(sum(kin_energy_x(p) for p in particles))
+print(sum(kin_energy_y(p) for p in particles))
+
+plt.figure()
+plt.plot(tijdstap, kin_energy_x_richting, marker='o', linestyle='-', color='k', label='sum x kin energy')
+plt.plot(tijdstap, kin_energy_y_richting, marker='o', linestyle='-', color='b', label='sum y kin energy')
+
+
+plt.xlabel('tijdstap')
+plt.ylabel('kin energy')
+plt.legend()
+
+plt.show()
+
+
 ```
 
 <!-- #region tags=[] -->
