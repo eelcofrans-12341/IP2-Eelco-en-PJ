@@ -189,6 +189,7 @@ create_uniform_particles(particles)
 
 def calculate_num_steps():
     return round((BOX_SIZE_0*2)*(V_0/2)**-1)
+num_steps = calculate_num_steps()
     
 def kin_energy_x(self):
     return 0.5*self.m*self.v[0]**2
@@ -196,14 +197,14 @@ def kin_energy_x(self):
 def kin_energy_y(self):
     return 0.5*self.m*self.v[1]**2
 
-tijdstap = range(calculate_num_steps())
+tijdstap = range(num_steps)
 kin_energy_y_richting = np.array([])
 kin_energy_x_richting = np.array([])
 
 print(sum(kin_energy_x(p) for p in particles))
 print(sum(kin_energy_y(p) for p in particles))
 
-for i in range(calculate_num_steps()):
+for i in range(num_steps):
     take_time_step(particles)
     kin_energy_y_richting = np.append(kin_energy_y_richting, sum(kin_energy_y(p) for p in particles))
     kin_energy_x_richting = np.append(kin_energy_x_richting, sum(kin_energy_x(p) for p in particles))
