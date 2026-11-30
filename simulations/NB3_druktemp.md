@@ -147,7 +147,7 @@ def take_time_step(particles):
 Laten we controleren of de deeltjes gemaakt zijn en of ze allemaal een snelheid hebben:
 <!-- #endregion -->
 
-```python tags=["NB3_init"]
+```python tags=[]
 particles = []
 create_particles(particles)
 
