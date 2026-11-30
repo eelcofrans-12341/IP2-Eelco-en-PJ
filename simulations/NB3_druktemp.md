@@ -221,14 +221,14 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```
 
 ```python tags=["NB3_tempfun"]
-k_b = 1.380649*10**-23
+k = 1.380649*10**-23 #boltzman constant
 
 def temperature(particles) -> float:
     temp = 0.0 
     velocities = np.array([p.v for p in particles])
     speeds_squared = np.sum(velocities**2, axis=1)
-    avg_speed = np.mean(speeds_squared)*410**2
-    temp = avg_speed*0.5*(k_b**-1)*(particles[0].m*4.28*10**-26) #assumes mass is the same for all
+    avg_speed = np.mean(speeds_squared)*(4*10**2)**2 # correcting for the real velocities
+    temp = avg_speed*0.5*(k**-1)*(particles[0].m*4.28*10**-26) #assumes mass is the same for all
     return temp
     # de waardes komen van NB2
 print(temperature(particles)) #in kelvin
@@ -569,6 +569,10 @@ Je ziet dat de druk een statistisch bepaalde grootheid is die met de tijd variee
 ```python
 
 
+
+```
+
+```python
 
 ```
 
