@@ -281,7 +281,7 @@ for i in range(5000):
     take_time_step(particles)
     if i % 250 == 0:
         speeds = [np.linalg.norm(p.v) for p in particles]
-        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
+        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3.0*V_0])
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
@@ -427,7 +427,7 @@ popt, pcov = curve_fit(
     norm_counts, 
 )
 
-x_test_data = np.linspace (0,3*V_0, 1000)
+x_test_data = np.linspace (0,3.0*V_0, 1000)
 y_test_data = maxwell2d(x_test_data, *popt)
 
 plt.plot(x_test_data, y_test_data)
