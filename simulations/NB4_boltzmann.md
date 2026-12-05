@@ -168,7 +168,7 @@ def create_uniform_particles(particles):
     ### YOUR CODE HERE ###
     for i in range(N):
         vx = 0
-        vy = np.random.uniform(-V_0, V_0)  # Ik dacht eerst gewoon aleen V_0 in de y richting maar een TA zei dat het 
+        vy =  V_0 #np.random.uniform(-V_0, V_0)  # Ik dacht eerst gewoon aleen V_0 in de y richting maar een TA zei dat het 
         #random moest zijn en in beide richtingen maar hij wist het zelf ook niet echt zeker.
         pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
@@ -189,7 +189,7 @@ particles = []
 create_uniform_particles(particles)
 
 def calculate_num_steps():
-    return round((BOX_SIZE_0*2)*((V_0/2)*DT)**-1)
+    return round((BOX_SIZE_0*2)*((V_0)*DT)**-1) # divide by two for random velocity distrubition in y
 num_steps = calculate_num_steps()
     
 def kin_energy_x(self):
@@ -281,7 +281,7 @@ for i in range(5000):
     take_time_step(particles)
     if i % 250 == 0:
         speeds = [np.linalg.norm(p.v) for p in particles]
-        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,1.5*V_0])
+        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
@@ -410,7 +410,7 @@ for i in range(5000):
     take_time_step(particles)
     if i % 250 == 0:
         speeds = [np.linalg.norm(p.v) for p in particles]
-        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,1.5*V_0])
+        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
@@ -427,7 +427,7 @@ popt, pcov = curve_fit(
     norm_counts, 
 )
 
-x_test_data = np.linspace (0,1.5*V_0, 1000)
+x_test_data = np.linspace (0,3*V_0, 1000)
 y_test_data = maxwell2d(x_test_data, *popt)
 
 plt.plot(x_test_data, y_test_data)
