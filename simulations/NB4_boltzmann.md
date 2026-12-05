@@ -168,7 +168,8 @@ def create_uniform_particles(particles):
     ### YOUR CODE HERE ###
     for i in range(N):
         vx = 0
-        vy = np.random.uniform(-V_0, V_0)        
+        vy = np.random.uniform(-V_0, V_0)  # Ik dacht eerst gewoon aleen V_0 in de y richting maar een TA zei dat het 
+        #random moest zijn en in beide richtingen maar hij wist het zelf ook niet echt zeker.
         pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
         
@@ -188,7 +189,7 @@ particles = []
 create_uniform_particles(particles)
 
 def calculate_num_steps():
-    return round((BOX_SIZE_0*2)*(V_0/2)**-1)
+    return round((BOX_SIZE_0*2)*((V_0/2)*DT)**-1)
 num_steps = calculate_num_steps()
     
 def kin_energy_x(self):
@@ -280,7 +281,7 @@ for i in range(5000):
     take_time_step(particles)
     if i % 250 == 0:
         speeds = [np.linalg.norm(p.v) for p in particles]
-        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
+        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,1.5*V_0])
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
@@ -393,6 +394,7 @@ Maak een fit van het histogram dat je hierboven hebt gemaakt en haal hieruit de 
 
 ```python tags=["NB4_maxwell2d"]
 # Jouw antwoord
+k = 1.381*10**-23
 
 particles = []
 num_bins = 20
@@ -408,13 +410,37 @@ for i in range(5000):
     take_time_step(particles)
     if i % 250 == 0:
         speeds = [np.linalg.norm(p.v) for p in particles]
-        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
+        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,1.5*V_0])
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
 
 def maxwell2d(v,a):
-### YOUR CODE HERE ###
+    return 2*v*a*np.exp(-a*v**2)
+    
+# Calculate the center of each bin from the edges
+bin_centers = 0.5 * (bins[:-1] + bins[1:])
+
+popt, pcov = curve_fit(
+    maxwell2d, 
+    bin_centers, 
+    norm_counts, 
+)
+
+x_test_data = np.linspace (0,1.5*V_0, 1000)
+y_test_data = maxwell2d(x_test_data, *popt)
+
+plt.plot(x_test_data, y_test_data)
+
+plt.stairs(norm_counts, bins, fill='True')
+
+plt.show()
+
+Temperature = ((popt[0]*2*k)**-1)*particles[0].m
+u_Temperature = (np.sqrt(np.diag(pcov)[0])/popt[0])*Temperature
+print(Temperature, '+-', u_Temperature, '(K)')
+
+
 ```
 
 ```{exercise}
