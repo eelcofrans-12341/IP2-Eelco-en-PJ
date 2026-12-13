@@ -382,7 +382,7 @@ for i in range(100):
 ### YOUR CODE HERE ###
 plt.figure()
 plt.plot(range(100),energy_tot, ".")
-
+plt.show()
 ```
 
 ```{exercise} 
