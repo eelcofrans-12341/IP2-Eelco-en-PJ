@@ -448,7 +448,7 @@ Controleer je eigen antwoord door de functie hierboven even te vervangen door de
 def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
-    if particle.r[0] > 10:
+    if particle.r[0] > 9.95:
         particle.r[0] = -10
     return dot,         
 ```
@@ -1081,7 +1081,7 @@ class ParticleClass:
 dt = 0.1         # time step
 num_steps = 300  # number of time steps
 m1 = 1.0
-m2 = 100
+m2 = 50
 
 particleA = ParticleClass(m=m1, v=[0, 0], r=[-4.0, 0.0],R=0.45)  
 particleB = ParticleClass(m=m2, v=[-1, 0], r=[-2.0, 0.0],R=0.45)  
