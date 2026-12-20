@@ -111,17 +111,38 @@ def top_down_collision(particle: ParticleClass):
         impulse_outward += abs(particle.momentum[1]) * 2
         particle.v[1] *= -1
 
+work = 0.0
+
 def left_right_collision(particle: ParticleClass):
     """ verzorgen van botsingen met wand links en rechts, die als zuiger kunnen bewegen """
     global box_length, v_piston, impulse_outward, work
     if particle.r[0] > box_length/2 - particle.R:
-        # kopieer de correcte code van de functie zoals je die in het vorige werkblad hebt opgesteld
+        # kopieer de correcte code voor de positie van het deeltje, de snelheid van het deeltje, en de stoot als gevolg van de botsing met de rechter wand uit opgave 'wandbotsing'
+        # voeg nu ook de arbeid toe
         ### YOUR CODE HERE ###
-    elif particle.r[0] < -box_length/2 + particle.R:
-        # kopieer de correcte code van de functie zoals je die in het vorige werkblad hebt opgesteld
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R) #ik hou deze regel
+        stoot = abs(particle.momentum[0]) * 2 - 2*v_piston*particle.m
+        impulse_outward += stoot
+        particle.v[0] *= -1
+        particle.v[0] += 2*v_piston #corrigende factor voor hoe de snelheid verandert
+        work += stoot*v_piston
+        
+    elif particle.r[0] - particle.R < -box_length / 2:
+        # kopieer de correcte code voor de positie van het deeltje, de snelheid van het deeltje, en de stoot als gevolg van de botsing met de linker wand uit opgave 'wandbotsing'
+        # voeg nu ook de arbeid toe
         ### YOUR CODE HERE ###
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R) #ik hou deze regel
+        stoot = abs(particle.momentum[0]) * 2 - 2*v_piston*particle.m
+        impulse_outward += stoot
+        particle.v[0] *= -1
+        particle.v[0] += -2*v_piston #corrigende factor voor hoe de snelheid verandert 
+        work += stoot*v_piston
 
-    return temp
+def temperature(particles) -> float:
+    velocities = np.array([p.v for p in particles])
+    speeds_squared = np.sum(velocities**2, axis=1)
+    avg_speed = np.mean(speeds_squared) * 1000**2   # nm/ps -> m/s
+    return avg_speed * 0.5 * (particles[0].m * 4.28e-26) / k_B
         
 def handle_collisions(particles):
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
@@ -148,6 +169,17 @@ def take_time_step(particles):
         p.update_position()
     handle_collisions(particles)
     handle_walls(particles)  
+
+def create_particles(particles):
+    """ Leegmaken en opnieuw aanmaken van deeltjes in lijst """
+    global box_length, box_height
+    particles.clear()
+    for _ in range(N):
+        vx = np.random.uniform(-V_0, V_0)
+        vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)
+        x = np.random.uniform(-box_length/2 + RADIUS, box_length/2 - RADIUS)
+        y = np.random.uniform(-box_height/2 + RADIUS, box_height/2 - RADIUS)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=[x, y], R=RADIUS))
 
 ```
 
