@@ -154,8 +154,9 @@ def handle_collisions(particles):
 
 def handle_walls(particles):
     """ botsing met wanden controleren voor alle deeltjes in lijst en gemiddeld bepaling druk """
-    global pressure, impulse_outward, box_height, box_length   # om pressure buiten de functie te kunnen gebruiken
+    global pressure, impulse_outward, box_height, box_length, T_gas   # om pressure buiten de functie te kunnen gebruiken
     impulse_outward = 0.0
+    T_gas = temperature(particles)
     for p in particles:
         left_right_collision(p)
         top_down_collision(p)    
@@ -261,21 +262,32 @@ Doe dit voor beide wanden.
 
 
 ```python tags=["NB6_5"]
+T_gas = 0.0 #zak ik definen in handle time step of handle collisions zodat dit niets steed berekent wordt per collision maar per tijdstap.
+
 def top_down_collision(particle: ParticleClass) -> None:
     """ verzorgen van botsingen met wand boven en onder, die als thermostaat kunnen werken """
-    global box_height, set_temp, impulse_outward, heat
+    global box_height, set_temp, impulse_outward, heat, T_gas
     if particle.r[1] > box_height/2 - particle.R:
-        v_voor = particle.v
+        v_voor = particle.v.copy()
         kin_voor = particle.kin_energy
         particle.r[1] = box_height/2 - particle.R
         particle.v[1] *= -1
+        if set_temp > 0:
+            particle.v *= np.sqrt(set_temp/T_gas)
+        heat += particle.kin_energy - kin_voor
+        impulse_outward += particle.m * (abs(v_voor[1]) + abs(particle.v[1]))
         ### YOUR CODE HERE ###
     elif particle.r[1] < -box_height/2 + particle.R:
-        v_voor = particle.v
+        v_voor = particle.v.copy()
         kin_voor = particle.kin_energy
         particle.r[1] = -box_height/2 + particle.R
         particle.v[1] *= -1
+        if set_temp > 0:
+            particle.v *= np.sqrt(set_temp/T_gas)
+        heat += particle.kin_energy - kin_voor
+        impulse_outward += particle.m * (abs(v_voor[1]) + abs(particle.v[1]))
         ### YOUR CODE HERE ###
+    
 ```
 
 Met deze nieuwe definitie van de functies, draaien we een simulatie waarin we zowel de temperatuur als de druk plotten als functie van het volume.
@@ -331,6 +343,9 @@ ax2.plot(volumes, temperatures, '-b')
 
 plt.subplots_adjust(wspace=0.3)   
 plt.show()
+
+print(works[4500])
+print(heats[4500])
 ```
 
 ```{exercise} fit P,V-diagram
