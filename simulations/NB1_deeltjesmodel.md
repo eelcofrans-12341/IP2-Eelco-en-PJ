@@ -448,7 +448,7 @@ Controleer je eigen antwoord door de functie hierboven even te vervangen door de
 def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
-    if particle.r[0] > 10:
+    if particle.r[0] > 9.95:
         particle.r[0] = -10
     return dot,         
 ```
