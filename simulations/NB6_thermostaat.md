@@ -399,12 +399,43 @@ print(n_init)
 print(a_init)
 ```
 
+```python
+p0 = np.mean(pressures[100:110])
+p1 = np.mean(pressures[-10:])
+V0 = np.mean(volumes[100:110])
+V1 = np.mean(volumes[-10:])
+
+n_init = -np.log(p0/p1) / np.log(V0/V1)
+a_init = p0 * V0**(n_init)
+print(n_init)
+print(a_init)
+```
+
 ```python tags=["NB6_9"]
 def power_law(vol, a, b, n):
     return a * (vol-b)**n    
 
 ### YOUR CODE HERE ###
 
+# we gaan fitten vanaf 100 omdat dan pas de druk accuraat is.
+popt, pcov = curve_fit(power_law, volumes[100:], pressures[100:], p0=[a_init, 0, -n_init]) #als je druk functie maakt van volume wordt exponent negatief voor de fit
+a_fit, b_fit, n_fit = popt
+
+v_fit = np.linspace(volumes.min(), volumes.max(), 300)
+p_fit = power_law(v_fit, *popt)
+
+plt.figure()
+plt.xlabel('Volume  $nm^2$')
+plt.ylabel('Pressure')
+
+plt.plot(volumes, pressures, '-r')
+plt.plot(v_fit, p_fit, '--k', linewidth=2)
+plt.show()
+
+print(f"Fitted parameters: a = {a_fit:.3f}, b = {b_fit:.3f}, exponent n = {n_fit:.3f}") 
+print(f"de constante exponent in de formule $constant = pv^n$ is n = {-n_fit:.3f}") 
+#draai ik het min teken weer om om de constante te krijgen van
+#een constant = pv^n
 ```
 
 Als alles klopt, zie je dat de exponent van dit $(P,V)$-diagram heel dicht in de buurt zit van het gedrag dat je verwacht. Als je goed kijkt zie je dat de temperatuur voor kleinere volumes een steeds grotere afwijking vertoont. 
@@ -415,9 +446,12 @@ Als je ervan uit kan gaan dat de afvoer van warmte evenredig is met het verschil
 ```
 
 ```{solution} ex-thermostat-06
-### YOUR CODE HERE ###
+Bij kleiner volumes geld dat de druk hoger ligt (als we aanemen dat T ongeveer gelijk blijft is P proportional aan V). Hierdoor is het vermogen door de piston steeds groter waardoor de hitte het vermogen van hitte die door de thermostaat eruit gaat ook groter moet zijn waarvoor een groter temperatuur verschil nodig is waardoor de temperatuur stijgt bij kleine volumes.
 ```
 
+<!-- #raw -->
+
+<!-- #endraw -->
 
 Al met al lijkt het resultaat van de simulatie er redelijk uit te zien.
 Maar om een sterkere indicatie te hebben dat de simulatie correct is, moeten we weer een goede test verzinnen om de simulatie te verifiëren.
@@ -430,14 +464,37 @@ Om het jezelf makkelijker te maken kun je de verschillende grootheden onafhankel
 ```
 
 ```python tags=["NB6_10"]
-plt.figure()
-plt.xlabel('Volume [nm$^{2}$]')
-plt.ylabel('Energy [J]')
 
 # maak de juiste combinatie van `temperatures`, `works`, en `heats` die contstant is. Let daarbij netjes op de eenheden. 
 # plot deze combinatie als functie van de `volumes`.
 
 ### YOUR CODE HERE ###
+
+# omrekenen van simulatie-eenheden (m=1, nm/ps) naar joule
+M_atoom = 4.28e-26       # kg, zelfde massa als in temperature functie 
+Omreken_factor = M_atoom * (1e3)**2       # net zoals in temperatuur functie
+
+U = N * k_B * temperatures      # interne energie
+W = works * Omreken_factor             
+Q = heats * Omreken_factor   # warmte naar het gas toe
+
+# los bekijken
+plt.figure()
+plt.xlabel('Volume [nm$^{2}$]')
+plt.ylabel('Energy [J]')
+plt.plot(volumes, U - U[0], label='$\\Delta U$')
+plt.plot(volumes, Q, label='$Q$')
+plt.plot(volumes, -W, label='$-W$')
+plt.legend()
+plt.show() #mooie om te zien trouwens...
+
+# definitieve grafiek
+plt.figure()
+plt.xlabel('Volume [nm$^{2}$]')
+plt.ylabel('Energy [J]')
+plt.plot(volumes, U + W - Q, '-k')
+plt.ylim(0, 1.2 * np.max(U))       # zelfde schaal als U, anders lijkt de ruis groot
+plt.show()
 ```
 
 In het boek wordt uitgelegd dat er maar twee vormen van energieoverdracht zijn van een systeem naar de omgeving. Dit kan via warmteoverdracht of via arbeid.
